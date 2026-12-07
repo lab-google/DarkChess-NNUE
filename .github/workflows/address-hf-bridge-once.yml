@@ -1,0 +1,59 @@
+name: 一次性 HF Address 授權橋接
+on:
+  push:
+    branches: [master]
+    paths:
+      - '.github/workflows/address-hf-bridge-once.yml'
+permissions:
+  contents: read
+jobs:
+  configure:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install 'huggingface_hub>=1.19,<2' 'requests>=2.32,<3'
+      - name: 由現有HF_TOKEN建立Address專用private dataset與可信GitHub授權
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: |
+          python - <<'PY'
+          import os,requests,json
+          from huggingface_hub import HfApi
+          token=os.environ.get("HF_TOKEN")
+          if not token:raise SystemExit("原專案HF_TOKEN不存在，無法使用現有授權")
+          api=HfApi(token=token)
+          repo="hub-google/Address"
+          api.create_repo(repo_id=repo,repo_type="dataset",private=True,exist_ok=True)
+          print("HF_DATASET_EXISTS",repo)
+          url="https://huggingface.co/api/datasets/hub-google/Address/settings/trusted-publishers"
+          headers={"Authorization":"Bearer "+token}
+          claims={"repository":{"kind":"eq","value":"hub-google/Address"},
+                  "ref":{"kind":"eq","value":"refs/heads/main"}}
+          response=requests.get(url,headers=headers,timeout=30)
+          print("HF_PUBLISHERS_GET_STATUS",response.status_code)
+          response.raise_for_status()
+          publishers=response.json()
+          if isinstance(publishers,dict):
+              publishers=publishers.get("publishers",publishers.get("items",[]))
+          if not isinstance(publishers,list):raise RuntimeError("HF publisher response unexpected")
+          for pub in publishers:
+              if pub.get("issuerUrl")=="https://token.actions.githubusercontent.com" and pub.get("claims")==claims:
+                  print("HF_ADDRESS_TRUST_ALREADY_PRESENT")
+                  break
+          else:
+              payload={"issuerUrl":"https://token.actions.githubusercontent.com",
+                       "claims":claims,"permissions":["repo.content.write"]}
+              added=requests.post(url,headers=headers,json=payload,timeout=30)
+              print("HF_TRUST_CREATE_STATUS",added.status_code)
+              if added.status_code not in (200,201):
+                  print("HF_TRUST_ERROR",added.text[:1200])
+                  added.raise_for_status()
+              print("HF_ADDRESS_TRUST_CREATED")
+          verify=requests.get(url,headers=headers,timeout=30)
+          verify.raise_for_status()
+          print("HF_ADDRESS_TRUST_VERIFIED",len(verify.json()) if isinstance(verify.json(),list) else "present")
+          PY
