@@ -20,7 +20,7 @@ import subprocess
 import sys
 from collections import defaultdict
 
-REPOSITORY = os.environ.get("GITHUB_REPOSITORY", "hub-google/DarkChess-NNUE")
+REPOSITORY = os.environ.get("GITHUB_REPOSITORY", "lab-google/DarkChess-NNUE")
 WORKFLOWS = {
     "self_play": "self_play.yml",
     "train": "train.yml",

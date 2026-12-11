@@ -2,7 +2,7 @@
 
 以 GitHub Actions 持續產生完整合法的自我對弈棋譜，將資料保存在 Hugging Face 資料集，持續訓練研究神經網路模型，並透過新舊模型公平對戰決定是否升級正式冠軍。
 
-[開啟暗棋網站](https://hub-google.github.io/DarkChess-NNUE/)｜[查看執行紀錄](https://github.com/hub-google/DarkChess-NNUE/actions)
+[開啟暗棋網站](https://lab-google.github.io/DarkChess-NNUE/)｜[查看執行紀錄](https://github.com/lab-google/DarkChess-NNUE/actions)
 
 **產生大量棋譜或通過程式測試，不代表棋力提高。** 新模型必須通過配對棋力驗證，才可以取代現有模型；目前仍無世界頂尖棋力的獨立證明。
 

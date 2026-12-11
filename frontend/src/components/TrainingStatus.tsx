@@ -20,8 +20,8 @@ type ModelCommit = {
   commit: { committer: { date: string } }
 }
 
-const REPO_API = 'https://api.github.com/repos/hub-google/DarkChess-NNUE'
-const REPO_URL = 'https://github.com/hub-google/DarkChess-NNUE'
+const REPO_API = 'https://api.github.com/repos/lab-google/DarkChess-NNUE'
+const REPO_URL = 'https://github.com/lab-google/DarkChess-NNUE'
 
 const number = new Intl.NumberFormat('zh-TW')
 

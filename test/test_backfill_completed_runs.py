@@ -45,7 +45,7 @@ class BackfillTests(unittest.TestCase):
             return str(result)
 
         with (
-            patch.dict(os.environ, {"GITHUB_REPOSITORY": "hub-google/DarkChess-NNUE",
+            patch.dict(os.environ, {"GITHUB_REPOSITORY": "lab-google/DarkChess-NNUE",
                                      "GH_TOKEN": "test", "HF_TOKEN": "test"}),
             patch.object(backfill, "HfApi", return_value=api),
             patch.object(backfill, "gh", side_effect=fake_gh),
@@ -68,7 +68,7 @@ class BackfillTests(unittest.TestCase):
             (folder / "worker_1.json").write_text("{}")
             return ""
         with (
-            patch.dict(os.environ, {"GITHUB_REPOSITORY": "hub-google/DarkChess-NNUE",
+            patch.dict(os.environ, {"GITHUB_REPOSITORY": "lab-google/DarkChess-NNUE",
                                      "GH_TOKEN": "test", "HF_TOKEN": "test"}),
             patch.object(backfill, "HfApi", return_value=api),
             patch.object(backfill, "gh", side_effect=fake_gh),
